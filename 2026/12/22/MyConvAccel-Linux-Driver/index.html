@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en,zh-CN,default">
+
+<head>
+  <!-- Website mata -->
+<meta charset="UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+
+<!-- Disable transformation -->
+<meta http-equiv="Cache-Control" content="no-transform" />
+<meta http-equiv="Cache-Control" content="no-siteapp" />
+
+<meta name="theme-color" content="#f8f5ec" />
+<meta name="msapplication-navbutton-color" content="#f8f5ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="#f8f5ec">
+
+<!-- Website description -->
+
+<meta name="description" content="MyConvAccel 驱动篇：从裸机 HAL 到定制 QEMU 与 Linux 驱动" />
+
+
+<!-- Website keywords -->
+
+<meta name="keywords" content="RISC-V, Linux-Driver, QEMU, Peanut&#39;s Notebook" />
+
+
+
+
+<!-- Website rss -->
+
+<link rel="alternate" href="/default" title="Peanut's Notebook" >
+
+
+<!-- Website favicon -->
+
+<link rel="shortcut icon" type="image/x-icon" href="/favicon.ico?v=3.0.4" />
+
+
+<!-- Canonical, good for google search engine -->
+<link rel="canonical" href="https://peanut-321.github.io/2026/12/22/MyConvAccel-Linux-Driver/" />
+
+<!-- Fancybox styling -->
+
+<link rel="stylesheet" type="text/css" href="/lib/fancybox/jquery.fancybox.css" />
+
+
+<!-- MathJax (LaTeX) support -->
+
+
+<!-- Theme styling -->
+<link rel="stylesheet" type="text/css" href="/css/style.css?v=3.0.4" />
+
+<!-- Analytics and push -->
+
+
+
+  
+
+
+
+<!-- LeanCloud Counter -->
+
+
+<script>
+  window.config = {"leancloud":{"app_id":null,"app_key":null,"server_url":null,"cdn":null},"toc":{"min_depth":2,"max_depth":2,"list_number":false},"fancybox":true,"latex":false};
+</script>
+  
+  <title>MyConvAccel 驱动篇：从裸机 HAL 到定制 QEMU 与 Linux 驱动 - Peanut&#39;s Notebook</title>
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body>
+  <div class="scrollPercentage"></div>
+  <div id="mobile-navbar" class="mobile-navbar">
+  <div class="mobile-header-logo">
+    <a href="/." class="logo">Peanut&#39;s Notebook</a>
+  </div>
+  <div class="mobile-navbar-icon">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</div>
+
+<nav id="mobile-menu" class="mobile-menu slideout-menu">
+  <ul class="mobile-menu-list">
+    
+    <a href="/">
+      <li class="mobile-menu-item">
+        
+        
+        首页              </li>
+    </a>
+    
+    <a href="/archives/">
+      <li class="mobile-menu-item">
+        
+        
+        归档              </li>
+    </a>
+    
+    <a href="/about/">
+      <li class="mobile-menu-item">
+        
+        
+        关于              </li>
+    </a>
+    
+    <a href="/friends/">
+      <li class="mobile-menu-item">
+        
+        
+        Friends              </li>
+    </a>
+    
+  </ul>
+</nav>
+  <div class="container" id="mobile-panel">
+    <header id="header" class="header">
+      <div class="logo-wrapper">  
+  <a href="/." class="logo">Peanut's Notebook</a>  
+</div>  
+  
+<nav class="site-navbar">
+  
+    <ul id="menu" class="menu">
+      
+        <li class="menu-item">
+          <a class="menu-item-link" href="/">
+            
+            
+              首页
+            
+          </a>
+        </li>
+      
+        <li class="menu-item">
+          <a class="menu-item-link" href="/archives/">
+            
+            
+              归档
+            
+          </a>
+        </li>
+      
+        <li class="menu-item">
+          <a class="menu-item-link" href="/about/">
+            
+            
+              关于
+            
+          </a>
+        </li>
+      
+        <li class="menu-item">
+          <a class="menu-item-link" href="/friends/">
+            
+            
+              Friends
+            
+          </a>
+        </li>
+      
+    </ul>
+  
+  
+</nav>  
+
+    </header>
+    <main id="main" class="main">
+      <div class="content-wrapper">
+        <div id="content" class="content">
+          <article class="post">
+  <header class="post-header">
+    <h1 class="post-title">
+      
+      MyConvAccel 驱动篇：从裸机 HAL 到定制 QEMU 与 Linux 驱动
+      
+    </h1>
+
+    <div class="post-meta">
+      <span class="post-time">
+        2026-12-22
+      </span>
+      
+      
+      <span class="post-category">
+        
+        <a href="/categories/MyConvAccel/">MyConvAccel</a>
+        
+      </span>
+      
+      
+    </div>
+  </header>
+
+  
+  <div class="post-toc" id="post-toc">
+    <h2 class="post-toc-title">文章目录</h2>
+    <div class="post-toc-content">
+      <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#0-%E8%83%8C%E6%99%AF%E4%B8%8E%E9%AA%8C%E8%AF%81%E8%BE%B9%E7%95%8C"><span class="toc-text">0. 背景与验证边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E8%A3%B8%E6%9C%BA-HAL-%E6%8A%BD%E8%B1%A1%E4%B8%8E%E4%B8%BB%E6%9C%BA-Mock-%E5%9B%9E%E5%BD%92"><span class="toc-text">1. 裸机 HAL 抽象与主机 Mock 回归</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%8D%95%E6%BA%90%E5%AF%84%E5%AD%98%E5%99%A8%E8%A7%84%E6%A0%BC%E4%B8%8E%E9%98%B2%E6%BC%82%E7%A7%BB%E7%94%9F%E6%88%90"><span class="toc-text">2. 单源寄存器规格与防漂移生成</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%AE%9A%E5%88%B6-QEMU-9-2-2-%E8%99%9A%E6%8B%9F%E8%AE%BE%E5%A4%87%E4%B8%8E-QTest-%E9%AA%8C%E6%94%B6"><span class="toc-text">3. 定制 QEMU 9.2.2 虚拟设备与 QTest 验收</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-Linux-%E9%A9%B1%E5%8A%A8%E6%BC%94%E8%BF%9B%EF%BC%9AM0-%E2%86%92-M3"><span class="toc-text">4. Linux 驱动演进：M0 → M3</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E9%AA%8C%E8%AF%81%E8%BE%B9%E7%95%8C%E6%80%BB%E7%BB%93%E4%B8%8E%E5%90%8E%E7%BB%AD%E8%AE%BE%E8%AE%A1%E5%8F%96%E8%88%8D"><span class="toc-text">5. 验证边界总结与后续设计取舍</span></a></li></ol>
+    </div>
+  </div>
+  
+
+  
+  <blockquote class="series-nav">
+    <p>
+      <strong>MyConvAccel</strong>：
+      <a href="/2026/12/22/MyConvAccel-Overview/">MyConvAccel：RISC-V 卷积加速器全栈总览（硬件与 Linux 驱动）</a>
+      
+      &nbsp;|&nbsp; <a href="/2026/05/09/RoCC-Conv-Accel-zh/">硬件篇（RoCC 加速器）</a>
+      
+    </p>
+  </blockquote>
+  
+
+  <div class="post-content">
+    
+    <blockquote>
+<p>本文为 <strong>MyConvAccel</strong> 项目的系统软件与驱动并列篇（框架占位，待 M0–M3 全部验证收口后填入实测数据与关键代码片段）。</p>
+</blockquote>
+<ul>
+<li>仓库地址：<a target="_blank" rel="noopener" href="https://github.com/Peanut-321/MyConvAccel">MyConvAccel</a></li>
+<li>硬件并列篇：<a href="/2026/05/09/RoCC-Conv-Accel-zh/" title="基于 RISC-V RoCC 的卷积加速器">基于 RISC-V RoCC 的卷积加速器</a></li>
+</ul>
+<h2 id="0-背景与验证边界"><a href="#0-背景与验证边界" class="headerlink" title="0. 背景与验证边界"></a>0. 背景与验证边界</h2><!-- TODO: 说明为什么裸机 RoCC HAL 不能直接搬进 Linux，以及本文在定制 QEMU RV64 virt 上的验证边界（不冒充真芯片缓存一致性联调） -->
+
+<h2 id="1-裸机-HAL-抽象与主机-Mock-回归"><a href="#1-裸机-HAL-抽象与主机-Mock-回归" class="headerlink" title="1. 裸机 HAL 抽象与主机 Mock 回归"></a>1. 裸机 HAL 抽象与主机 Mock 回归</h2><!-- TODO: 64B 卷积核打包补零、防溢出区间重叠校验、超时与硬件错误永久离线熔断、ops 抽象与 Mac Host Mock -->
+
+<h2 id="2-单源寄存器规格与防漂移生成"><a href="#2-单源寄存器规格与防漂移生成" class="headerlink" title="2. 单源寄存器规格与防漂移生成"></a>2. 单源寄存器规格与防漂移生成</h2><!-- TODO: spec/conv-v1.yaml 单一数据源 -> 自动生成 QEMU / Linux / Chisel / Markdown 产物与 SHA-256 校验 -->
+
+<h2 id="3-定制-QEMU-9-2-2-虚拟设备与-QTest-验收"><a href="#3-定制-QEMU-9-2-2-虚拟设备与-QTest-验收" class="headerlink" title="3. 定制 QEMU 9.2.2 虚拟设备与 QTest 验收"></a>3. 定制 QEMU 9.2.2 虚拟设备与 QTest 验收</h2><!-- TODO: ARM64 Linux 开发机与 RV64 Linux 6.12 启动基线、virt_memmap 空槽选型（0x10010000 / PLIC IRQ 12）、SysBusDevice + address_space DMA + 4 个故障注入开关、QTest 29 项验收与排障实录 -->
+
+<h2 id="4-Linux-驱动演进：M0-→-M3"><a href="#4-Linux-驱动演进：M0-→-M3" class="headerlink" title="4. Linux 驱动演进：M0 → M3"></a>4. Linux 驱动演进：M0 → M3</h2><h3 id="4-1-M0：同步-RUN-COPY（DT-ioremap-dma-alloc-coherent-轮询）"><a href="#4-1-M0：同步-RUN-COPY（DT-ioremap-dma-alloc-coherent-轮询）" class="headerlink" title="4.1 M0：同步 RUN_COPY（DT &#x2F; ioremap &#x2F; dma_alloc_coherent &#x2F; 轮询）"></a>4.1 M0：同步 <code>RUN_COPY</code>（DT &#x2F; <code>ioremap</code> &#x2F; <code>dma_alloc_coherent</code> &#x2F; 轮询）</h3><!-- TODO: platform_driver 匹配、miscdevice /dev/conv0、uaccess 安全与有期限睡眠轮询实测 -->
+
+<h3 id="4-2-M1：PLIC-电平中断与睡眠等待"><a href="#4-2-M1：PLIC-电平中断与睡眠等待" class="headerlink" title="4.2 M1：PLIC 电平中断与睡眠等待"></a>4.2 M1：PLIC 电平中断与睡眠等待</h3><!-- TODO: sticky pending + W1C 防中断风暴、spin_lock_irqsave 防单核自锁与 lockdep 验证、completion 防提前完成 -->
+
+<h3 id="4-3-M2：dma-mmap-coherent-零拷贝与并发控制"><a href="#4-3-M2：dma-mmap-coherent-零拷贝与并发控制" class="headerlink" title="4.3 M2：dma_mmap_coherent 零拷贝与并发控制"></a>4.3 M2：<code>dma_mmap_coherent</code> 零拷贝与并发控制</h3><!-- TODO: 每 fd 8 KiB coherent frame、VM_DONTCOPY 禁 fork 继承、VMA 生命周期保护、全设备 mutex_trylock 返回 EBUSY -->
+
+<h3 id="4-4-M3：Watchdog-看门狗与故障矩阵"><a href="#4-4-M3：Watchdog-看门狗与故障矩阵" class="headerlink" title="4.4 M3：Watchdog 看门狗与故障矩阵"></a>4.4 M3：Watchdog 看门狗与故障矩阵</h3><!-- TODO: “等待超时 != 硬件停止”、漏中断补救、真挂死永久离线并保留在途内存防晚写 UAF、4 类故障注入实测表 -->
+
+<h2 id="5-验证边界总结与后续设计取舍"><a href="#5-验证边界总结与后续设计取舍" class="headerlink" title="5. 验证边界总结与后续设计取舍"></a>5. 验证边界总结与后续设计取舍</h2><!-- TODO: 汇总 QEMU 能验证 vs 必须留待真实 RTL/x86-64 验证的清单，以及独立 TileLink DMA / QUIESCE_RESET 等仅设计项 -->
+
+    
+  </div>
+
+  
+  <!-- Post Copyright -->
+
+    
+
+  
+
+  
+  <footer class="post-footer">
+    
+    <div class="post-tags">
+      
+      <a href="/tags/RISC-V/">RISC-V</a>
+      
+      <a href="/tags/Linux-Driver/">Linux-Driver</a>
+      
+      <a href="/tags/QEMU/">QEMU</a>
+      
+    </div>
+    
+      
+  <nav class="post-nav">  
+      
+      
+      <a class="next" href="/2026/12/22/MyConvAccel-Overview/">  
+        <span class="next-text nav-default">MyConvAccel：RISC-V 卷积加速器全栈总览（硬件与 Linux 驱动）</span>  
+        <span class="prev-text nav-mobile">下一篇</span>  
+        <i class="iconfont icon-right"></i>  
+      </a>  
+      
+  </nav>  
+  
+
+  </footer>
+  
+
+</article>
+        </div>
+          
+  <div class="comments" id="comments">  
+      
+  </div>  
+  
+
+      </div>
+    </main>
+    <footer id="footer" class="footer">
+      <div class="copyright">
+  <span class="copyright-year">
+    <span>
+      
+      &copy;
+      
+      2026      
+    </span>
+
+    <span class="heart">
+      <i class="iconfont icon-heart"></i>
+    </span>
+
+    <span class="author">Peanut-321</span>
+  </span>
+</div>
+    </footer>
+    <div class="back-to-top" id="back-to-top"> <i class="iconfont icon-up"></i> </div>
+  </div>
+    
+    
+    
+    
+    
+    
+    
+  
+
+  
+
+
+
+
+
+
+
+<script type="text/javascript" src="/lib/jquery/jquery.min.js"></script>
+
+
+
+<script type="text/javascript" src="/lib/slideout/slideout.js"></script>
+
+
+
+<script type="text/javascript" src="/lib/fancybox/jquery.fancybox.pack.js"></script>
+
+
+
+  <script type="text/javascript" src="/js/src/even.js?v=3.0.4"></script>
+</body>
+
+</html>
