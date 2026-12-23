@@ -18,12 +18,12 @@
 
 <!-- Website description -->
 
-<meta name="description" content="MyConvAccel：RISC-V 卷积加速器全栈总览（硬件与 Linux 驱动）" />
+<meta name="description" content="MyConvAccel：RISC-V 卷积加速器" />
 
 
 <!-- Website keywords -->
 
-<meta name="keywords" content="RISC-V, Linux-Driver, MyConvAccel, Peanut&#39;s Notebook" />
+<meta name="keywords" content="RISC-V, MyConvAccel, Peanut&#39;s Notebook" />
 
 
 
@@ -67,7 +67,7 @@
   window.config = {"leancloud":{"app_id":null,"app_key":null,"server_url":null,"cdn":null},"toc":{"min_depth":2,"max_depth":2,"list_number":false},"fancybox":true,"latex":false};
 </script>
   
-  <title>MyConvAccel：RISC-V 卷积加速器全栈总览（硬件与 Linux 驱动） - Peanut&#39;s Notebook</title>
+  <title>MyConvAccel：RISC-V 卷积加速器 - Peanut&#39;s Notebook</title>
 
 <meta name="generator" content="Hexo 8.1.2"></head>
 
@@ -176,7 +176,7 @@
   <header class="post-header">
     <h1 class="post-title">
       
-      MyConvAccel：RISC-V 卷积加速器全栈总览（硬件与 Linux 驱动）
+      MyConvAccel：RISC-V 卷积加速器
       
     </h1>
 
@@ -197,11 +197,42 @@
   </header>
 
   
-  <div class="post-toc" id="post-toc">
-    <h2 class="post-toc-title">文章目录</h2>
-    <div class="post-toc-content">
-      <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B3%BB%E5%88%97%E5%AF%BC%E8%88%AA%EF%BC%88%E4%B8%A4%E7%AF%87%E5%B9%B6%E5%88%97%EF%BC%89"><span class="toc-text">系列导航（两篇并列）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A1%B9%E7%9B%AE%E5%85%A8%E8%B2%8C%E4%B8%8E%E8%BD%AF%E7%A1%AC%E5%88%86%E5%B1%82"><span class="toc-text">项目全貌与软硬分层</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%AA%8C%E8%AF%81%E8%BE%B9%E7%95%8C%E6%80%BB%E8%A1%A8"><span class="toc-text">验证边界总表</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%BC%94%E8%BF%9B%E8%B7%AF%E7%BA%BF%E4%B8%8E%E6%9B%B4%E6%96%B0%E8%AE%B0%E5%BD%95"><span class="toc-text">演进路线与更新记录</span></a></li></ol>
-    </div>
+
+  
+  <div class="series-hub-list">
+    
+    <article class="series-hub-item">
+      <div class="series-hub-title-row">
+        <h2 class="series-hub-title">
+          <a href="/2026/05/09/RoCC-Conv-Accel-zh/">基于 RISC-V RoCC 的卷积加速器</a>
+          
+          <a class="series-hub-lang" href="/2026/05/09/RoCC-Conv-Accel/">EN</a>
+          
+        </h2>
+        <time class="series-hub-date" datetime="2026-05-09">
+          2026.05.09
+        </time>
+      </div>
+      
+      <p class="series-hub-summary">基于 Chipyard / Rocket RoCC 接口实现固定 5×5 Q8.8 定点卷积加速器，覆盖滑窗与乘加流水线微架构、DMA 搬运优化及裸机验证。</p>
+      
+    </article>
+    
+    <article class="series-hub-item">
+      <div class="series-hub-title-row">
+        <h2 class="series-hub-title">
+          <a href="/2026/12/22/MyConvAccel-Linux-Driver/">MyConvAccel 驱动篇：从裸机 HAL 到定制 QEMU 与 Linux 驱动</a>
+          
+        </h2>
+        <time class="series-hub-date" datetime="2026-12-22">
+          2026.12.22
+        </time>
+      </div>
+      
+      <p class="series-hub-summary">从裸机 HAL 抽象出发，经由单源寄存器规格与定制 QEMU 9.2.2 虚拟设备，完整演进 Linux 字符设备驱动 M0–M3（MMIO、PLIC 中断、mmap 零拷贝与看门狗故障矩阵）。</p>
+      
+    </article>
+    
   </div>
   
 
@@ -209,40 +240,7 @@
 
   <div class="post-content">
     
-    <blockquote>
-<p>本页为 <strong>MyConvAccel</strong> 项目的统一总览入口（框架占位，待补充正式内容）。项目按<strong>硬件&#x2F;裸机</strong>与<strong>系统软件&#x2F;Linux 驱动</strong>拆分为两篇并列文章，避免混淆不同平台的验证边界。</p>
-</blockquote>
-<ul>
-<li>仓库地址：<a target="_blank" rel="noopener" href="https://github.com/Peanut-321/MyConvAccel">MyConvAccel</a></li>
-</ul>
-<h2 id="系列导航（两篇并列）"><a href="#系列导航（两篇并列）" class="headerlink" title="系列导航（两篇并列）"></a>系列导航（两篇并列）</h2><table>
-<thead>
-<tr>
-<th>并列篇</th>
-<th>视角与主题</th>
-<th>验证平台</th>
-<th>文章入口</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><strong>硬件篇</strong></td>
-<td>RISC-V RoCC 卷积加速器微架构、算术&#x2F;边界修正、DMA 优化与公平软件基线</td>
-<td>Chisel &#x2F; Treadle（及 Chipyard Verilator &#x2F; Vivado）</td>
-<td><a href="/2026/05/09/RoCC-Conv-Accel-zh/" title="基于 RISC-V RoCC 的卷积加速器">基于 RISC-V RoCC 的卷积加速器</a>（<a href="/2026/05/09/RoCC-Conv-Accel/" title="A RISC-V Based RoCC Convolution Accelerator">EN</a>）</td>
-</tr>
-<tr>
-<td><strong>驱动篇</strong></td>
-<td>裸机 HAL 抽象、单源寄存器规格、定制 QEMU 9.2.2 虚拟设备与 Linux 驱动 M0–M3</td>
-<td>Mac Host Mock + 定制 QEMU RV64 <code>virt</code> + Linux 6.12</td>
-<td><a href="/2026/12/22/MyConvAccel-Linux-Driver/" title="MyConvAccel 驱动篇：从裸机 HAL 到定制 QEMU 与 Linux 驱动">MyConvAccel 驱动篇：从裸机 HAL 到定制 QEMU 与 Linux 驱动</a></td>
-</tr>
-</tbody></table>
-<h2 id="项目全貌与软硬分层"><a href="#项目全貌与软硬分层" class="headerlink" title="项目全貌与软硬分层"></a>项目全貌与软硬分层</h2><!-- TODO: 放一张精简的全栈分层图（用户态 App -> Linux 驱动 / 裸机 HAL -> QEMU 虚拟设备 / Rocket RoCC RTL） -->
-
-<h2 id="验证边界总表"><a href="#验证边界总表" class="headerlink" title="验证边界总表"></a>验证边界总表</h2><!-- TODO: 明确区分「RTL / 裸机实测」「QEMU 定制模型驱动验证」「仅设计」三类口径 -->
-
-<h2 id="演进路线与更新记录"><a href="#演进路线与更新记录" class="headerlink" title="演进路线与更新记录"></a>演进路线与更新记录</h2><!-- TODO: 汇总各里程碑与对应仓库提交/日志链接 -->
-
+    
     
   </div>
 
@@ -259,8 +257,6 @@
     <div class="post-tags">
       
       <a href="/tags/RISC-V/">RISC-V</a>
-      
-      <a href="/tags/Linux-Driver/">Linux-Driver</a>
       
       <a href="/tags/MyConvAccel/">MyConvAccel</a>
       
